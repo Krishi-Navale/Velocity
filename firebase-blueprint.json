@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user profile in the Velocity app.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The Firebase Auth UID." },
+        "email": { "type": "string", "format": "email", "description": "User's email address." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "photoURL": { "type": "string", "description": "URL to the user's profile photo." },
+        "bio": { "type": "string", "description": "Short biography." },
+        "location": { "type": "string", "description": "User's location." },
+        "website": { "type": "string", "description": "User's personal website." },
+        "role": { "type": "string", "enum": ["user", "admin", "mentor"], "description": "User's role in the platform." },
+        "skills": { "type": "array", "items": { "type": "string" }, "description": "List of skills." },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "tasksCompleted": { "type": "number" },
+            "points": { "type": "number" },
+            "streak": { "type": "number" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A task created by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the task owner." },
+        "title": { "type": "string", "description": "Task title." },
+        "description": { "type": "string", "description": "Task description." },
+        "category": { "type": "string", "description": "Task category (e.g., Study, Coding)." },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"], "description": "Task difficulty level." },
+        "status": { "type": "string", "enum": ["pending", "in-progress", "completed"], "description": "Current status of the task." },
+        "progress": { "type": "number", "description": "Percentage of completion (0-100)." },
+        "deadline": { "type": "string", "format": "date-time", "description": "Due date for the task." },
+        "estimatedTime": { "type": "string", "description": "Estimated time to complete." },
+        "isPublic": { "type": "boolean", "description": "Whether the task is visible to others." },
+        "steps": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "completed": { "type": "boolean" }
+            }
+          },
+          "description": "List of sub-steps for the task."
+        },
+        "timeline": { "type": "string", "description": "AI-generated timeline suggestion." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A system or user notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the recipient." },
+        "type": { "type": "string", "enum": ["system", "comment", "join", "achievement"], "description": "Type of notification." },
+        "message": { "type": "string", "description": "Notification content." },
+        "read": { "type": "boolean", "description": "Whether the notification has been read." },
+        "relatedId": { "type": "string", "description": "ID of the related entity (e.g., taskId)." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles, keyed by Auth UID."
+    },
+    "tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Tasks created by users."
+    },
+    "notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications."
+    }
+  }
+}
